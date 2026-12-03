@@ -96,6 +96,8 @@ class array_types_test extends DtoWithId {
   var date_arr: List[java.time.LocalDate] = Nil
   var time_arr: List[java.time.LocalTime] = Nil
   var date_time_arr: List[java.time.LocalDateTime] = Nil
+  var timetz_arr: List[java.time.OffsetTime] = Nil
+  var timestamptz_arr: List[java.time.OffsetDateTime] = Nil
   var int_arr: List[java.lang.Integer] = Nil
   var short_arr: List[java.lang.Short] = Nil
   var bigint_arr: List[scala.math.BigInt] = Nil
@@ -481,6 +483,8 @@ class json_test_types_child extends DtoWithId {
   var date: java.time.LocalDate = null
   var time: java.time.LocalTime = null
   var date_time: java.time.LocalDateTime = null
+  var timetz: java.time.OffsetTime = null
+  var timestamptz: java.time.OffsetDateTime = null
   var sql_date: java.sql.Date = null
   var sql_time: java.sql.Time = null
   var sql_date_time: java.sql.Timestamp = null
@@ -500,6 +504,8 @@ class json_test_types_child extends DtoWithId {
   var date_arr: List[java.time.LocalDate] = Nil
   var time_arr: List[java.time.LocalTime] = Nil
   var date_time_arr: List[java.time.LocalDateTime] = Nil
+  var timetz_arr: List[java.time.OffsetTime] = Nil
+  var timestamptz_arr: List[java.time.OffsetDateTime] = Nil
   var int_arr: List[java.lang.Integer] = Nil
   var short_arr: List[java.lang.Short] = Nil
   var bigint_arr: List[scala.math.BigInt] = Nil
@@ -1933,6 +1939,8 @@ class types_test extends DtoWithId {
   var date: java.time.LocalDate = null
   var time: java.time.LocalTime = null
   var date_time: java.time.LocalDateTime = null
+  var timetz: java.time.OffsetTime = null
+  var timestamptz: java.time.OffsetDateTime = null
   var int: java.lang.Integer = null
   var short: java.lang.Short = null
   var bigint: scala.math.BigInt = null

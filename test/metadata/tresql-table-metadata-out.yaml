@@ -30,6 +30,8 @@ columns:
 - date_arr * date
 - time_arr * time
 - date_time_arr * dateTime
+- timetz_arr * timetz
+- timestamptz_arr * timestamptz
 - int_arr * int
 - short_arr * short
 - bigint_arr * integer
@@ -188,6 +190,8 @@ columns:
 - date date
 - time time
 - date_time dateTime
+- timetz timetz
+- timestamptz timestamptz
 - int int
 - short short
 - bigint integer

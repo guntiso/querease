@@ -6,7 +6,7 @@ import org.scalatest.flatspec.{AnyFlatSpec => FlatSpec}
 import org.scalatest.matchers.should.Matchers
 
 import java.sql.{Date, Time, Timestamp}
-import java.time.{Instant, LocalDate, LocalDateTime, LocalTime, OffsetDateTime, ZonedDateTime, ZoneId}
+import java.time.{Instant, LocalDate, LocalDateTime, LocalTime, OffsetDateTime, OffsetTime, ZonedDateTime, ZoneId}
 
 class ValueConverterTests extends FlatSpec with Matchers {
 
@@ -60,6 +60,8 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:26")
     converter_p4.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+04:00")
     converter_m5.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26-05:00")
+    converter_p4.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+04:00")
+    converter_m5.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26-05:00")
     converter_p4.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+04:00[Asia/Tbilisi]")
     converter_m5.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26-05:00[Brazil/Acre]")
     converter_p4.convertToType(java.sql.Timestamp.valueOf("2024-10-17 01:48:26"), ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T21:48:26Z"))
@@ -81,6 +83,8 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("20:48:26")
     converter_p4.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T05:48:26+04:00")
     converter_m5.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-16T20:48:26-05:00")
+    converter_p4.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("05:48:26+04:00")
+    converter_m5.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("20:48:26-05:00")
     converter_p4.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T05:48:26+04:00[Asia/Tbilisi]")
     converter_m5.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-16T20:48:26-05:00[Brazil/Acre]")
     converter_p4.convertToType(Instant.parse("2024-10-17T01:48:26Z"),             ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z"))
@@ -102,6 +106,8 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:26")
     converter_p4.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+04:00")
     converter_m5.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26-05:00")
+    converter_p4.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+04:00")
+    converter_m5.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26-05:00")
     converter_p4.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+04:00[Asia/Tbilisi]")
     converter_m5.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26-05:00[Brazil/Acre]")
     converter_p4.convertToType(LocalDateTime.parse("2024-10-17T01:48:26"),        ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T21:48:26Z"))
@@ -123,6 +129,8 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("10:48:26")
     converter_p4.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+10:00")
     converter_m5.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+10:00")
+    converter_p4.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+10:00")
+    converter_m5.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+10:00")
     converter_p4.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+10:00")
     converter_m5.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+10:00")
     converter_p4.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T15:48:26Z"))
@@ -144,6 +152,8 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("10:48:26")
     converter_p4.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+10:00")
     converter_m5.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+10:00")
+    converter_p4.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+10:00")
+    converter_m5.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+10:00")
     converter_p4.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]")
     converter_m5.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]")
     converter_p4.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"),  ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T15:48:26Z"))
@@ -165,6 +175,8 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("20:48:26")
     converter_p4.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T05:48:26+04:00")
     converter_m5.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-16T20:48:26-05:00")
+    converter_p4.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("05:48:26+04:00")
+    converter_m5.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("20:48:26-05:00")
     converter_p4.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T05:48:26+04:00[Asia/Tbilisi]")
     converter_m5.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-16T20:48:26-05:00[Brazil/Acre]")
     converter_p4.convertToType(java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z")),  ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z"))
@@ -176,11 +188,31 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType(java.sql.Time.valueOf("15:35:59"),     ClassOfJavaSqlTime           )      shouldBe java.sql.Time.valueOf("15:35:59")
     converter_p4.convertToType(java.sql.Time.valueOf("15:35:59"),     ClassOfJavaTimeLocalTime     )      shouldBe LocalTime.parse("15:35:59")
     converter_m5.convertToType(java.sql.Time.valueOf("15:35:59"),     ClassOfJavaTimeLocalTime     )      shouldBe LocalTime.parse("15:35:59")
+    converter_p4.convertToType(java.sql.Time.valueOf("15:35:59"),     ClassOfJavaTimeOffsetTime    )      shouldBe OffsetTime.parse("15:35:59+04:00")
+    converter_m5.convertToType(java.sql.Time.valueOf("15:35:59"),     ClassOfJavaTimeOffsetTime    )      shouldBe OffsetTime.parse("15:35:59-05:00")
 
     converter_p4.convertToType(LocalTime.parse("15:35:59"), ClassOfJavaSqlTime           )      shouldBe java.sql.Time.valueOf("15:35:59")
     converter_m5.convertToType(LocalTime.parse("15:35:59"), ClassOfJavaSqlTime           )      shouldBe java.sql.Time.valueOf("15:35:59")
     converter_p4.convertToType(LocalTime.parse("15:35:59"), ClassOfJavaTimeLocalTime     )      shouldBe LocalTime.parse("15:35:59")
     converter_m5.convertToType(LocalTime.parse("15:35:59"), ClassOfJavaTimeLocalTime     )      shouldBe LocalTime.parse("15:35:59")
+    converter_p4.convertToType(LocalTime.parse("15:35:59"), ClassOfJavaTimeOffsetTime    )      shouldBe OffsetTime.parse("15:35:59+04:00")
+    converter_m5.convertToType(LocalTime.parse("15:35:59"), ClassOfJavaTimeOffsetTime    )      shouldBe OffsetTime.parse("15:35:59-05:00")
+
+    val offsetTime = OffsetTime.parse("10:42:15.123+02:00")
+    converter_p4.convertToType(offsetTime,        ClassOfJavaTimeOffsetTime) shouldBe offsetTime
+    converter_m5.convertToType(offsetTime,        ClassOfJavaTimeOffsetTime) shouldBe offsetTime
+    converter_p4.convertToType(offsetTime,        ClassOfJavaTimeLocalTime)  shouldBe LocalTime.parse("10:42:15.123")
+    converter_m5.convertToType(offsetTime,        ClassOfJavaTimeLocalTime)  shouldBe LocalTime.parse("10:42:15.123")
+    converter_p4.convertToType(offsetTime,        ClassOfJavaSqlTime)        shouldBe java.sql.Time.valueOf("10:42:15")
+    converter_m5.convertToType(offsetTime,        ClassOfJavaSqlTime)        shouldBe java.sql.Time.valueOf("10:42:15")
+    converter_p4.convertToType(offsetTime,        ClassOfString)             shouldBe "10:42:15.123+02:00"
+    converter_m5.convertToType(offsetTime,        ClassOfString)             shouldBe "10:42:15.123+02:00"
+    converter_p4.convertToType("10:42:15+02:00",  ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("10:42:15+02:00")
+    converter_m5.convertToType("23:59:59.123Z",   ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("23:59:59.123Z")
+    converter_p4.convertToType(OffsetDateTime.parse("2024-10-17T01:48:26+10:00"), ClassOfJavaTimeOffsetTime) shouldBe
+      OffsetTime.parse("01:48:26+10:00")
+    converter_p4.convertToType(ZonedDateTime.parse("2024-10-17T01:48:26+10:00[Australia/Brisbane]"), ClassOfJavaTimeOffsetTime) shouldBe
+      OffsetTime.parse("01:48:26+10:00")
   }
 
   it should "parse date" in {
@@ -202,6 +234,9 @@ class ValueConverterTests extends FlatSpec with Matchers {
     intercept[RuntimeException] {
       converter_p4.convertToType("2024-10-17",    ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("05:48:26")
     }.getMessage shouldBe "Unsupported type conversion from java.time.LocalDate to java.time.LocalTime"
+    intercept[RuntimeException] {
+      converter_p4.convertToType("2024-10-17",    ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("00:00+04:00")
+    }.getMessage shouldBe "Unsupported type conversion from java.time.LocalDate to java.time.OffsetTime"
     converter_p4.convertToType("2024-10-17",    ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T00:00+04:00")
     converter_p4.convertToType("2024-10-17",    ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T00:00+04:00[Asia/Tbilisi]")
     converter_p4.convertToType("2024-10-17",    ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T20:00:00Z"))
@@ -217,6 +252,9 @@ class ValueConverterTests extends FlatSpec with Matchers {
     intercept[RuntimeException] {
       converter_m5.convertToType("2024-10-17",    ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("05:48:26")
     }.getMessage shouldBe "Unsupported type conversion from java.time.LocalDate to java.time.LocalTime"
+    intercept[RuntimeException] {
+      converter_m5.convertToType("2024-10-17",    ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("00:00-05:00")
+    }.getMessage shouldBe "Unsupported type conversion from java.time.LocalDate to java.time.OffsetTime"
     converter_m5.convertToType("2024-10-17",    ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T00:00-05:00")
     converter_m5.convertToType("2024-10-17",    ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T00:00-05:00[Brazil/Acre]")
     converter_m5.convertToType("2024-10-17",    ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T05:00:00Z"))
@@ -336,6 +374,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48",            ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T01:48:00")
     converter_m5.convertToType("2024-10-17 01:48",            ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:00")
     converter_m5.convertToType("2024-10-17 01:48",            ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:00-05:00")
+    converter_m5.convertToType("2024-10-17 01:48",            ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:00-05:00")
     converter_m5.convertToType("2024-10-17 01:48",            ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:00-05:00[Brazil/Acre]")
     converter_m5.convertToType("2024-10-17 01:48",            ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T06:48:00Z"))
 
@@ -347,6 +386,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T01:48:26")
     converter_m5.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:26")
     converter_m5.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26-05:00")
+    converter_m5.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26-05:00")
     converter_m5.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26-05:00[Brazil/Acre]")
     converter_m5.convertToType("2024-10-17 01:48:26",         ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T06:48:26Z"))
 
@@ -358,6 +398,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T01:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100-05:00")
+    converter_m5.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100-05:00")
     converter_m5.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100-05:00[Brazil/Acre]")
     converter_m5.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T06:48:26.100Z"))
 
@@ -369,6 +410,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T20:48:00")
     converter_m5.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("20:48:00")
     converter_m5.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:00Z")
+    converter_m5.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:00Z")
     converter_m5.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48Z")
     converter_m5.convertToType("2024-10-17 01:48Z",           ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:00Z"))
 
@@ -380,6 +422,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T20:48:26")
     converter_m5.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("20:48:26")
     converter_m5.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26Z")
+    converter_m5.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26Z")
     converter_m5.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26Z")
     converter_m5.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z"))
 
@@ -391,6 +434,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T20:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("20:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100Z")
+    converter_m5.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100Z")
     converter_m5.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100Z")
     converter_m5.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:26.100Z"))
 
@@ -402,6 +446,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T03:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("03:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100-07:00")
+    converter_m5.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100-07:00")
     converter_m5.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100-07:00")
     converter_m5.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T08:48:26.100Z"))
 
@@ -413,6 +458,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T13:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("13:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100+07:00")
+    converter_m5.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100+07:00")
     converter_m5.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100+07:00")
     converter_m5.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T18:48:26.100Z"))
 
@@ -424,6 +470,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_m5.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T10:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("10:48:26.100")
     converter_m5.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100+10:00")
+    converter_m5.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100+10:00")
     converter_m5.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100+10:00[Australia/Brisbane]")
     converter_m5.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T15:48:26.100Z"))
 
@@ -435,6 +482,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48",            ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T01:48:00")
     converter_p4.convertToType("2024-10-17 01:48",            ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:00")
     converter_p4.convertToType("2024-10-17 01:48",            ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:00+04:00")
+    converter_p4.convertToType("2024-10-17 01:48",            ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:00+04:00")
     converter_p4.convertToType("2024-10-17 01:48",            ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:00+04:00[Asia/Tbilisi]")
     converter_p4.convertToType("2024-10-17 01:48",            ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T21:48:00Z"))
 
@@ -446,6 +494,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T01:48:26")
     converter_p4.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:26")
     converter_p4.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26+04:00")
+    converter_p4.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26+04:00")
     converter_p4.convertToType("2024-10-17 01:48:26",         ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26+04:00[Asia/Tbilisi]")
     converter_p4.convertToType("2024-10-17 01:48:26",         ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T21:48:26Z"))
 
@@ -457,6 +506,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T01:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("01:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100+04:00")
+    converter_p4.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100+04:00")
     converter_p4.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100+04:00[Asia/Tbilisi]")
     converter_p4.convertToType("2024-10-17 01:48:26.1",       ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T21:48:26.100Z"))
 
@@ -468,6 +518,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T05:48:00")
     converter_p4.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("05:48:00")
     converter_p4.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:00Z")
+    converter_p4.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:00Z")
     converter_p4.convertToType("2024-10-17 01:48Z",           ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48Z")
     converter_p4.convertToType("2024-10-17 01:48Z",           ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:00Z"))
 
@@ -479,6 +530,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T05:48:26")
     converter_p4.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("05:48:26")
     converter_p4.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26Z")
+    converter_p4.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26Z")
     converter_p4.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26Z")
     converter_p4.convertToType("2024-10-17 01:48:26Z",        ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:26Z"))
 
@@ -490,6 +542,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T05:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("05:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100Z")
+    converter_p4.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100Z")
     converter_p4.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100Z")
     converter_p4.convertToType("2024-10-17 01:48:26.1Z",      ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T01:48:26.100Z"))
 
@@ -501,6 +554,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-17T12:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("12:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100-07:00")
+    converter_p4.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100-07:00")
     converter_p4.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100-07:00")
     converter_p4.convertToType("2024-10-17 01:48:26.1-07",    ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-17T08:48:26.100Z"))
 
@@ -512,6 +566,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T22:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("22:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100+07:00")
+    converter_p4.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100+07:00")
     converter_p4.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100+07:00")
     converter_p4.convertToType("2024-10-17 01:48:26.1+07:00", ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T18:48:26.100Z"))
 
@@ -523,6 +578,7 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeLocalDateTime ) shouldBe LocalDateTime.parse("2024-10-16T19:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeLocalTime     ) shouldBe LocalTime.parse("19:48:26.100")
     converter_p4.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeOffsetDateTime) shouldBe OffsetDateTime.parse("2024-10-17T01:48:26.100+10:00")
+    converter_p4.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeOffsetTime    ) shouldBe OffsetTime.parse("01:48:26.100+10:00")
     converter_p4.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaTimeZonedDateTime ) shouldBe ZonedDateTime.parse("2024-10-17T01:48:26.100+10:00[Australia/Brisbane]")
     converter_p4.convertToType("2024-10-17 01:48:26.1+10:00[Australia/Brisbane]", ClassOfJavaUtilDate          ) shouldBe java.util.Date.from(Instant.parse("2024-10-16T15:48:26.100Z"))
   }
@@ -538,5 +594,36 @@ class ValueConverterTests extends FlatSpec with Matchers {
     converter_p4.convertToType("01:48:44.1",    ClassOfJavaSqlTime)       shouldBe java.sql.Time.valueOf("01:48:44")
     converter_p4.convertToType("01:48:44.12",   ClassOfJavaSqlTime)       shouldBe java.sql.Time.valueOf("01:48:44")
     converter_p4.convertToType("01:48:44.123",  ClassOfJavaSqlTime)       shouldBe java.sql.Time.valueOf("01:48:44")
+
+    converter_p4.convertToType("01:48",                    ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:00+04:00")
+    converter_m5.convertToType("01:48",                    ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:00-05:00")
+    converter_p4.convertToType("01:48:44",                 ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44+04:00")
+    converter_m5.convertToType("01:48:44",                 ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44-05:00")
+    converter_p4.convertToType("01:48:44.1",               ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.100+04:00")
+    converter_m5.convertToType("01:48:44.1",               ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.100-05:00")
+    converter_p4.convertToType("01:48:44.12",              ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.120+04:00")
+    converter_m5.convertToType("01:48:44.12",              ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.120-05:00")
+    converter_p4.convertToType("01:48:44.123",             ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123+04:00")
+    converter_m5.convertToType("01:48:44.123",             ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123-05:00")
+    converter_p4.convertToType("01:48:44.1234",            ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123400+04:00")
+    converter_m5.convertToType("01:48:44.1234",            ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123400-05:00")
+    converter_p4.convertToType("01:48:44.123456789",       ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123456789+04:00")
+    converter_m5.convertToType("01:48:44.123456789",       ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123456789-05:00")
+    converter_p4.convertToType("01:48:44.1+02:00",         ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.100+02:00")
+    converter_m5.convertToType("01:48:44.1+02:00",         ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.100+02:00")
+    converter_p4.convertToType("01:48:44.12+02:00",        ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.120+02:00")
+    converter_m5.convertToType("01:48:44.12+02:00",        ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.120+02:00")
+    converter_p4.convertToType("01:48:44.123+02:00",       ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123+02:00")
+    converter_m5.convertToType("01:48:44.123+02:00",       ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123+02:00")
+    converter_p4.convertToType("01:48:44.1234+02:00",      ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123400+02:00")
+    converter_m5.convertToType("01:48:44.1234+02:00",      ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123400+02:00")
+    converter_p4.convertToType("01:48:44.123Z",            ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123Z")
+    converter_m5.convertToType("01:48:44.123Z",            ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123Z")
+    converter_p4.convertToType("01:48:44.123456789-05:30", ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123456789-05:30")
+    converter_m5.convertToType("01:48:44.123456789-05:30", ClassOfJavaTimeOffsetTime) shouldBe OffsetTime.parse("01:48:44.123456789-05:30")
+    converter_p4.convertToType("01:48:44.123+02:00",       ClassOfJavaTimeLocalTime ) shouldBe LocalTime.parse("01:48:44.123")
+    converter_m5.convertToType("01:48:44.123+02:00",       ClassOfJavaTimeLocalTime ) shouldBe LocalTime.parse("01:48:44.123")
+    converter_p4.convertToType("01:48:44.123+02:00",       ClassOfJavaSqlTime       ) shouldBe java.sql.Time.valueOf("01:48:44")
+    converter_m5.convertToType("01:48:44.123+02:00",       ClassOfJavaSqlTime       ) shouldBe java.sql.Time.valueOf("01:48:44")
   }
 }

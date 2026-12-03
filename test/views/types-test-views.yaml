@@ -7,6 +7,8 @@ fields:
 - date_arr
 - time_arr
 - date_time_arr
+- timetz_arr
+- timestamptz_arr
 - int_arr
 - short_arr
 - bigint_arr
@@ -24,6 +26,8 @@ fields:
 - date
 - time
 - date_time
+- timetz
+- timestamptz
 - int
 - short
 - bigint

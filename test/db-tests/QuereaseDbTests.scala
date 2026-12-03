@@ -5,7 +5,7 @@ import com.typesafe.config.ConfigFactory
 import java.sql.{Connection, Timestamp}
 import java.text.SimpleDateFormat
 import java.time.format.DateTimeFormatter
-import java.time.{LocalDate, LocalDateTime, LocalTime}
+import java.time.{LocalDate, LocalDateTime, LocalTime, OffsetDateTime, OffsetTime, ZoneOffset}
 import java.util.Date
 import org.scalatest.flatspec.{AnyFlatSpec => FlatSpec}
 import org.scalatest.matchers.should.Matchers
@@ -27,6 +27,18 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
   def createDbObjects(db: String): Unit
   def isDbAvailable: Boolean = true
   def dbName: String
+  /** PostgreSQL timestamptz stores the instant only. The driver returns it with a UTC offset. */
+  def timestamptzFromDb(value: OffsetDateTime): OffsetDateTime =
+    if (value == null || dbName != "postgresql") value
+    else value.withOffsetSameInstant(ZoneOffset.UTC)
+  def timestamptzArrFromDb(values: List[OffsetDateTime]): List[OffsetDateTime] =
+    if (values == null) null else values.map(timestamptzFromDb)
+  /** HSQLDB "time with time zone" defaults to second precision. */
+  def timetzFromDb(value: OffsetTime): OffsetTime =
+    if (value == null || dbName != "hsqldb") value
+    else value.withNano(0)
+  def timetzArrFromDb(values: List[OffsetTime]): List[OffsetTime] =
+    if (values == null) null else values.map(timetzFromDb)
   def vm(msg: String, params: Any*): ValidationMessage = ValidationMessage(msg, params.toList)
   def interceptedSqlExceptionMessage[B](b: => B): String  = try {
     b
@@ -1187,6 +1199,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
       a2.date_arr       shouldBe a1.date_arr
       a2.time_arr       shouldBe a1.time_arr
       a2.date_time_arr  shouldBe a1.date_time_arr
+      a2.timetz_arr     shouldBe a1.timetz_arr
+      a2.timestamptz_arr shouldBe a1.timestamptz_arr
       a2.int_arr        shouldBe a1.int_arr
       a2.short_arr      shouldBe a1.short_arr
       a2.bigint_arr     shouldBe a1.bigint_arr
@@ -1202,6 +1216,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
       m2("date_arr")      shouldBe a1.date_arr
       m2("time_arr")      shouldBe a1.time_arr
       m2("date_time_arr") shouldBe a1.date_time_arr
+      m2("timetz_arr")    shouldBe a1.timetz_arr
+      m2("timestamptz_arr") shouldBe a1.timestamptz_arr
       m2("int_arr")       shouldBe a1.int_arr
       m2("short_arr")     shouldBe a1.short_arr
       m2("bigint_arr")    shouldBe a1.bigint_arr
@@ -1218,6 +1234,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     a1.date_arr       = null
     a1.time_arr       = null
     a1.date_time_arr  = null
+    a1.timetz_arr     = null
+    a1.timestamptz_arr= null
     a1.int_arr        = null
     a1.short_arr      = null
     a1.bigint_arr     = null
@@ -1233,6 +1251,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     a1.date_arr       = Nil
     a1.time_arr       = Nil
     a1.date_time_arr  = Nil
+    a1.timetz_arr     = Nil
+    a1.timestamptz_arr= Nil
     a1.int_arr        = Nil
     a1.short_arr      = Nil
     a1.bigint_arr     = Nil
@@ -1248,6 +1268,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     a1.date_arr       = List(null)
     a1.time_arr       = List(null)
     a1.date_time_arr  = List(null)
+    a1.timetz_arr     = List(null)
+    a1.timestamptz_arr= List(null)
     a1.int_arr        = List(null)
     a1.short_arr      = List(null)
     a1.bigint_arr     = List(null)
@@ -1272,6 +1294,14 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
       LocalDateTime.parse("2021-12-26 23:57:14.0".replace(' ', 'T'), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
       LocalDateTime.parse("2024-01-16 13:09:10.2".replace(' ', 'T'), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
     )
+    a1.timetz_arr = List(
+      OffsetTime.parse("10:42:15+02:00"),
+      OffsetTime.parse("23:59:59.123Z"),
+    )
+    a1.timestamptz_arr = List(
+      OffsetDateTime.parse("2021-12-26T23:57:14+02:00"),
+      OffsetDateTime.parse("2024-01-16T13:09:10.200-05:00"),
+    )
     a1.int_arr      = List(Int.MinValue, 0, 42, Int.MaxValue)
     a1.short_arr    = List(Short.MinValue, 0.toShort, 42.toShort, Short.MaxValue)
     a1.bigint_arr   = List(BigInt(0), BigInt(Long.MaxValue) + 1)
@@ -1282,8 +1312,12 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
 
     if (dbName == "hsqldb") // FIXME fix BigDecimal array for hsqldb!   
       a1.decimal_arr = a1.decimal_arr.map(_.round(new java.math.MathContext(17)).setScale(2))
-    if (dbName == "hsqldb") // FIXME fix dateTime array for hsqldb!   
+    if (dbName == "hsqldb") { // FIXME hsqldb timestamp arrays drop fractional seconds
       a1.date_time_arr = a1.date_time_arr.map(_.withNano(0))
+      a1.timestamptz_arr = a1.timestamptz_arr.map(t => if (t == null) t else t.withNano(0))
+    }
+    a1.timetz_arr      = timetzArrFromDb(a1.timetz_arr)
+    a1.timestamptz_arr = timestamptzArrFromDb(a1.timestamptz_arr)
 
     compare_o(a1, qe.get[ArrayTypesTest](id).get)
     compare_m(a1, getAsMap("array_types_test", id))
@@ -1410,6 +1444,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     child.sql_time         = java.sql.Time.valueOf("10:42:17")
     child.sql_date_time    = java.sql.Timestamp.valueOf("2022-12-26 23:57:14.0")
     child.instant          = java.time.Instant.parse("2024-09-30T22:09:24.300Z")
+    child.timetz           = OffsetTime.parse("10:42:15+02:00")
+    child.timestamptz      = OffsetDateTime.parse("2021-12-26T23:57:14.123+02:00")
     child.offset_date_time = java.time.OffsetDateTime.parse("2024-10-01T01:10:31.222+03:00")
     child.zoned_date_time  = java.time.ZonedDateTime.parse("2024-10-01T01:11:40.443+03:00[Europe/Riga]")
     dtoDbRoundtrip(obj).toMap shouldBe obj.toMap
@@ -1417,6 +1453,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     child.date = null
     child.time = null
     child.date_time = null
+    child.timetz        = null
+    child.timestamptz   = null
     child.sql_date      = null
     child.sql_time      = null
     child.sql_date_time = null
@@ -1497,6 +1535,14 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
       LocalDateTime.parse("2021-12-26 23:57:14.1".replace(' ', 'T'), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
       LocalDateTime.parse("2024-01-16 13:09:10.2".replace(' ', 'T'), DateTimeFormatter.ISO_LOCAL_DATE_TIME),
     )
+    child.timetz_arr = List(
+      OffsetTime.parse("10:42:15+02:00"),
+      OffsetTime.parse("23:59:59.123Z"),
+    )
+    child.timestamptz_arr = List(
+      OffsetDateTime.parse("2021-12-26T23:57:14.100+02:00"),
+      OffsetDateTime.parse("2024-01-16T13:09:10.200-05:00"),
+    )
     child.int_arr      = List(Int.MinValue, 0, 42, Int.MaxValue)
     child.short_arr    = List(Short.MinValue, 0.toShort, 42.toShort, Short.MaxValue)
     child.bigint_arr   = List(BigInt(0), BigInt(Long.MaxValue) + 1)
@@ -1511,6 +1557,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     c2.date           shouldBe child.date
     c2.time           shouldBe child.time
     c2.date_time      shouldBe child.date_time
+    c2.timetz         shouldBe child.timetz
+    c2.timestamptz    shouldBe child.timestamptz
     c2.int            shouldBe child.int
     c2.short          shouldBe child.short
     c2.bigint         shouldBe child.bigint
@@ -1524,6 +1572,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     c2.date_arr       shouldBe child.date_arr
     c2.time_arr       shouldBe child.time_arr
     c2.date_time_arr  shouldBe child.date_time_arr
+    c2.timetz_arr     shouldBe child.timetz_arr
+    c2.timestamptz_arr shouldBe child.timestamptz_arr
     c2.int_arr        shouldBe child.int_arr
     c2.bigint_arr     shouldBe child.bigint_arr
     c2.double_arr     shouldBe child.double_arr
@@ -1536,6 +1586,8 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     m2("date_arr")      shouldBe child.date_arr
     m2("time_arr")      shouldBe child.time_arr
     m2("date_time_arr") shouldBe child.date_time_arr
+    m2("timetz_arr")    shouldBe child.timetz_arr
+    m2("timestamptz_arr") shouldBe child.timestamptz_arr
     m2("int_arr")       shouldBe child.int_arr
     m2("short_arr")     shouldBe child.short_arr
     m2("bigint_arr")    shouldBe child.bigint_arr
@@ -1687,7 +1739,12 @@ trait QuereaseDbTests extends FlatSpec with Matchers with BeforeAndAfterAll {
     obj.time = LocalTime.parse("10:42:15")   // java.sql.Time.valueOf("10:42:15")
     obj.date_time =                          // java.sql.Timestamp.valueOf("2021-12-26 23:57:14.0")
       LocalDateTime.parse("2021-12-26 23:57:14.0".replace(' ', 'T'), DateTimeFormatter.ISO_LOCAL_DATE_TIME)
-    toCompatibleMapFromDb(obj) shouldBe obj.toMap
+    obj.timetz      = OffsetTime.parse("10:42:15.123+02:00")
+    obj.timestamptz = OffsetDateTime.parse("2021-12-26T23:57:14.123+02:00")
+    val typesMap    = toCompatibleMapFromDb(obj)
+    obj.timetz      = timetzFromDb(obj.timetz)
+    obj.timestamptz = timestamptzFromDb(obj.timestamptz)
+    typesMap shouldBe obj.toMap
 
     // negatives
     obj.long = Long.MinValue

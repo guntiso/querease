@@ -38,6 +38,8 @@ fields:
     - date              date
     - time              time
     - date_time         dateTime
+    - timetz            timetz
+    - timestamptz       timestamptz
     - sql_date          sql_date
     - sql_time          sql_time
     - sql_date_time     sql_timestamp
@@ -57,6 +59,8 @@ fields:
     - date_arr        * date
     - time_arr        * time
     - date_time_arr   * dateTime
+    - timetz_arr      * timetz
+    - timestamptz_arr * timestamptz
     - int_arr         * int
     - short_arr       * short
     - bigint_arr      * integer

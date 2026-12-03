@@ -1,7 +1,7 @@
 package test
 
 import java.io.PrintWriter
-import java.time.{LocalDate, LocalDateTime, LocalTime}
+import java.time.{LocalDate, LocalDateTime, LocalTime, OffsetDateTime, OffsetTime}
 import java.util.Base64
 import org.scalatest.flatspec.{AnyFlatSpec => FlatSpec}
 import org.scalatest.matchers.should.Matchers
@@ -648,6 +648,8 @@ class QuereaseTests extends FlatSpec with Matchers {
       "date"      -> "2025-02-24",
       "time"      -> "21:30",
       "date_time" -> "2025-02-24 21:30",
+      "timetz"    -> "21:30+04:00",
+      "timestamptz" -> "2025-02-24 21:30+04:00",
       "int"       -> "3",
       "short"     -> "7",
       "bigint"    -> "4",
@@ -663,6 +665,8 @@ class QuereaseTests extends FlatSpec with Matchers {
       "date"      -> LocalDate.parse("2025-02-24"),
       "time"      -> LocalTime.parse("21:30"),
       "date_time" -> LocalDateTime.parse("2025-02-24T21:30"),
+      "timetz"    -> OffsetTime.parse("21:30+04:00"),
+      "timestamptz" -> OffsetDateTime.parse("2025-02-24T21:30+04:00"),
       "int"       -> Integer.valueOf(3),
       "short"     -> 7.toShort,
       "bigint"    -> BigInt(4),

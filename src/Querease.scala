@@ -14,7 +14,7 @@ import org.tresql.{InsertResult, ORT, OrtMetadata, Query, Resources, Result, Row
 
 import java.lang.StringBuilder
 import java.time.format.DateTimeFormatter
-import java.time.{Instant, LocalDate, LocalDateTime, LocalTime, OffsetDateTime, ZoneId, ZonedDateTime}
+import java.time.{Instant, LocalDate, LocalDateTime, LocalTime, OffsetDateTime, OffsetTime, ZoneId, ZoneOffset, ZonedDateTime}
 import java.util.Base64
 import scala.annotation.tailrec
 import scala.collection.immutable.{Map, Seq, Set}
@@ -64,6 +64,7 @@ object ValueConverter {
   val ClassOfJavaTimeLocalDateTime  = classOf[LocalDateTime]
   val ClassOfJavaTimeLocalTime      = classOf[LocalTime]
   val ClassOfJavaTimeOffsetDateTime = classOf[OffsetDateTime]
+  val ClassOfJavaTimeOffsetTime     = classOf[OffsetTime]
   val ClassOfJavaTimeZonedDateTime  = classOf[ZonedDateTime]
   val ClassOfJavaUtilDate           = classOf[java.util.Date]
   val ClassOfJavaUtilUuid           = classOf[java.util.UUID]
@@ -97,6 +98,7 @@ object ValueConverter {
       ClassOfJavaTimeLocalDateTime   .getName -> ClassOfJavaTimeLocalDateTime,
       ClassOfJavaTimeLocalTime       .getName -> ClassOfJavaTimeLocalTime,
       ClassOfJavaTimeOffsetDateTime  .getName -> ClassOfJavaTimeOffsetDateTime,
+      ClassOfJavaTimeOffsetTime      .getName -> ClassOfJavaTimeOffsetTime,
       ClassOfJavaTimeZonedDateTime   .getName -> ClassOfJavaTimeZonedDateTime,
       ClassOfJavaUtilDate            .getName -> ClassOfJavaUtilDate,
       ClassOfJavaUtilUuid            .getName -> ClassOfJavaUtilUuid,
@@ -137,6 +139,10 @@ trait ValueConverter {
          ZoneId.of(config.getString("data.timezone"))
     else ZoneId.systemDefault
 
+  /** Offset of [[zoneId]] for a time that has no date. Make the choice stable. */
+  protected lazy val zoneOffset: ZoneOffset =
+    zoneId.getRules.getOffset(Instant.EPOCH)
+
   protected def parseDateTimeString(d: String): AnyRef = {
     def normalized = d.charAt(10) match {
       case ' ' => d.replace(" ", "T")
@@ -146,7 +152,10 @@ trait ValueConverter {
     if (d == null)
       null
     else if (d.length > 2 && d.charAt(2) == ':')
-      LocalTime.parse(d)
+      if (d.indexOf('+') >= 0 || d.indexOf('-') >= 0 || d.indexOf('Z') >= 0 || d.indexOf('z') >= 0)
+        OffsetTime.parse(d)
+      else
+        LocalTime.parse(d)
     else if (d.length < 11)
       LocalDate.parse(d)
     else if (timezoneRegex.findFirstIn(d).nonEmpty)
@@ -201,6 +210,7 @@ trait ValueConverter {
       case ClassOfJavaTimeLocalDateTime   => convertToType(parseDateTimeString(s), targetClass)
       case ClassOfJavaTimeLocalTime       => convertToType(parseDateTimeString(s), targetClass)
       case ClassOfJavaTimeOffsetDateTime  => convertToType(parseDateTimeString(s), targetClass)
+      case ClassOfJavaTimeOffsetTime      => convertToType(parseDateTimeString(s), targetClass)
       case ClassOfJavaTimeZonedDateTime   => convertToType(parseDateTimeString(s), targetClass)
       case ClassOfJavaUtilDate            => convertToType(parseDateTimeString(s), targetClass)
       case ClassOfJavaUtilUuid            => java.util.UUID.fromString(s)
@@ -222,6 +232,7 @@ trait ValueConverter {
     }
     case x: java.sql.Time             => targetClass match {
       case ClassOfJavaTimeLocalTime       => x.toLocalTime
+      case ClassOfJavaTimeOffsetTime      => x.toLocalTime.atOffset(zoneOffset)
       case ClassOfString                  => x.toString
       case _                              => throwUnsupportedConversion(value, targetClass)
     }
@@ -232,6 +243,7 @@ trait ValueConverter {
       case ClassOfJavaTimeLocalDate       => x.toLocalDateTime.toLocalDate
       case ClassOfJavaTimeLocalDateTime   => x.toLocalDateTime
       case ClassOfJavaTimeLocalTime       => x.toLocalDateTime.toLocalTime
+      case ClassOfJavaTimeOffsetTime      => x.toLocalDateTime.atZone(zoneId).toOffsetDateTime.toOffsetTime
       case ClassOfJavaTimeOffsetDateTime  => x.toLocalDateTime.atZone(zoneId).toOffsetDateTime
       case ClassOfJavaTimeZonedDateTime   => x.toLocalDateTime.atZone(zoneId)
       case ClassOfJavaUtilDate            => java.util.Date.from(x.toLocalDateTime.atZone(zoneId).toInstant)
@@ -254,7 +266,14 @@ trait ValueConverter {
     }
     case x: java.time.LocalTime       => targetClass match {
       case ClassOfJavaSqlTime             => java.sql.Time.valueOf(x)
+      case ClassOfJavaTimeOffsetTime      => x.atOffset(zoneOffset)
       case ClassOfString                  => java.sql.Time.valueOf(x).toString
+      case _                              => throwUnsupportedConversion(value, targetClass)
+    }
+    case x: java.time.OffsetTime      => targetClass match {
+      case ClassOfJavaSqlTime             => java.sql.Time.valueOf(x.toLocalTime)
+      case ClassOfJavaTimeLocalTime       => x.toLocalTime
+      case ClassOfString                  => x.format(DateTimeFormatter.ISO_OFFSET_TIME)
       case _                              => throwUnsupportedConversion(value, targetClass)
     }
     case x: java.time.LocalDateTime   => targetClass match {
@@ -264,6 +283,7 @@ trait ValueConverter {
       case ClassOfJavaTimeInstant         => x.atZone(zoneId).toInstant
       case ClassOfJavaTimeLocalDate       => x.toLocalDate
       case ClassOfJavaTimeLocalTime       => x.toLocalTime
+      case ClassOfJavaTimeOffsetTime      => x.atZone(zoneId).toOffsetDateTime.toOffsetTime
       case ClassOfJavaTimeOffsetDateTime  => x.atZone(zoneId).toOffsetDateTime
       case ClassOfJavaTimeZonedDateTime   => x.atZone(zoneId)
       case ClassOfJavaUtilDate            => java.util.Date.from(x.atZone(zoneId).toInstant)
@@ -280,6 +300,7 @@ trait ValueConverter {
       case ClassOfJavaTimeLocalDate       => x.atZone(zoneId).toLocalDate
       case ClassOfJavaTimeLocalDateTime   => x.atZone(zoneId).toLocalDateTime
       case ClassOfJavaTimeLocalTime       => x.atZone(zoneId).toLocalTime
+      case ClassOfJavaTimeOffsetTime      => x.atZone(zoneId).toOffsetDateTime.toOffsetTime
       case ClassOfJavaTimeOffsetDateTime  => x.atZone(zoneId).toOffsetDateTime
       case ClassOfJavaTimeZonedDateTime   => x.atZone(zoneId)
       case ClassOfJavaUtilDate            => java.util.Date.from(x)
@@ -294,6 +315,7 @@ trait ValueConverter {
       case ClassOfJavaTimeLocalDate       => x.toInstant.atZone(zoneId).toLocalDate
       case ClassOfJavaTimeLocalDateTime   => x.toInstant.atZone(zoneId).toLocalDateTime
       case ClassOfJavaTimeLocalTime       => x.toInstant.atZone(zoneId).toLocalTime
+      case ClassOfJavaTimeOffsetTime      => x.toOffsetTime
       case ClassOfJavaTimeZonedDateTime   => x.toZonedDateTime
       case ClassOfJavaUtilDate            => java.util.Date.from(x.toInstant)
       case ClassOfString                  => x.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
@@ -308,6 +330,7 @@ trait ValueConverter {
       case ClassOfJavaTimeLocalDateTime   => x.toInstant.atZone(zoneId).toLocalDateTime
       case ClassOfJavaTimeLocalTime       => x.toInstant.atZone(zoneId).toLocalTime
       case ClassOfJavaTimeOffsetDateTime  => x.toOffsetDateTime
+      case ClassOfJavaTimeOffsetTime      => x.toOffsetDateTime.toOffsetTime
       case ClassOfJavaUtilDate            => java.util.Date.from(x.toInstant)
       case ClassOfString                  => x.format(DateTimeFormatter.ISO_ZONED_DATE_TIME)
       case _                              => throwUnsupportedConversion(value, targetClass)
@@ -320,6 +343,7 @@ trait ValueConverter {
       case ClassOfJavaTimeLocalDate       => x.toInstant.atZone(zoneId).toLocalDate
       case ClassOfJavaTimeLocalDateTime   => x.toInstant.atZone(zoneId).toLocalDateTime
       case ClassOfJavaTimeLocalTime       => x.toInstant.atZone(zoneId).toLocalTime
+      case ClassOfJavaTimeOffsetTime      => x.toInstant.atZone(zoneId).toOffsetDateTime.toOffsetTime
       case ClassOfJavaTimeOffsetDateTime  => x.toInstant.atZone(zoneId).toOffsetDateTime
       case ClassOfJavaTimeZonedDateTime   => x.toInstant.atZone(zoneId)
       case ClassOfString                  => java.sql.Timestamp.valueOf(x.toInstant.atZone(zoneId).toLocalDateTime).toString match {
