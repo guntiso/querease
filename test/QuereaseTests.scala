@@ -593,6 +593,26 @@ class QuereaseTests extends FlatSpec with Matchers {
     )
   }
 
+  "querease" should "place outer join modifier after alias" in {
+    // tresql 14 allows only `table alias?`, not `table? alias`
+    val currency = qe.viewDef("currency")
+    val view = currency.copy(
+      name = "join_mod_after_alias",
+      fields = Seq(
+        currency.field("code"),
+        currency.field("name").copy(
+          name = "country_currency_name",
+          isExpression = true,
+          expression = "country.currency.name",
+        ),
+      ),
+    )
+    qe.queryStringAndParams(view, Map.empty)._1 should be(
+      "currency; currency/country?; country/currency currency_2? " +
+      "{currency.code, currency_2.name country_currency_name}"
+    )
+  }
+
   "view compiler" should "compile query according to view column" in {
     qe.allQueryStrings(qe.viewDef("column_test")).map(_.query) shouldBe Seq(
       "json_col_test {json_col_test.id, json_col_test.payload}"
