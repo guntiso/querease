@@ -373,6 +373,10 @@ trait ValueTransformer extends ValueConverter { this: QuereaseMetadata =>
   }
 
   protected def parseColumnValue(value: Any, label: String): Any = {
+    parseYaml(s"$value", label)
+  }
+
+  protected def parseYaml(yaml: String, label: String): Any = {
     def toScala(v: Any): Any = v match {
       case m: java.util.Map[_, _]    => m.asScala.map { case (k, v) => (k, toScala(v)) }.toMap
       case a: java.util.ArrayList[_] => a.asScala.map(toScala).toList
@@ -382,7 +386,7 @@ trait ValueTransformer extends ValueConverter { this: QuereaseMetadata =>
       .setLabel(label)
       .setCodePointLimit(5 * 1024 * 1024) // 5 M
       .build()
-    toScala((new Load(loaderSettings)).loadFromString(s"$value"))
+    toScala((new Load(loaderSettings)).loadFromString(yaml))
   }
 
   protected lazy val typeNameToScalaTypeName =
