@@ -27,7 +27,7 @@ initialize := {
 }
 
 libraryDependencies ++= Seq(
-  "org.mojoz"     %% "mojoz"      % "7.2.1",
+  "org.mojoz"     %% "mojoz"      % "7.2.3",
   "org.tresql"    %% "tresql"     % "13.5.1",
   "com.typesafe"   % "config"     % "1.4.9",
   // test
