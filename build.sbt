@@ -29,7 +29,7 @@ initialize := {
 libraryDependencies ++= Seq(
   "org.mojoz"     %% "mojoz"      % "7.2.3",
   "org.tresql"    %% "tresql"     % "13.5.1",
-  "com.typesafe"   % "config"     % "1.4.9",
+  "com.typesafe"   % "config"     % "1.4.10",
   // test
   "org.hsqldb"     % "hsqldb"     % "2.7.4"  % "test",
   "org.scalatest" %% "scalatest"  % "3.2.20" % "test",
